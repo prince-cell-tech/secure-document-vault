@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SecureDocumentVault.Domain/SecureDocumentVault.Domain.csproj" />
+    <Project Path="src/SecureDocumentVault.Web/SecureDocumentVault.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SecureDocumentVault.Domain.Tests/SecureDocumentVault.Domain.Tests.csproj" />
+    <Project Path="tests/SecureDocumentVault.Web.Tests/SecureDocumentVault.Web.Tests.csproj" />
+  </Folder>
+</Solution>
