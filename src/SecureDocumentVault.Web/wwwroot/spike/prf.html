@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRF spike</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    button { font-size: 1rem; padding: 0.5rem 1rem; margin: 0.25rem 0; }
+    #log { background: #111; color: #eee; padding: 1rem; white-space: pre-wrap; word-break: break-word; min-height: 8rem; }
+    .warn { color: #b45309; }
+  </style>
+</head>
+<body>
+  <h1>PRF spike</h1>
+  <p class="warn">Throwaway probe. Unaudited. Use a test passkey only.</p>
+
+  <p>
+    <button id="register">1. Register passkey</button>
+    <button id="evaluate1">2a. Evaluate PRF</button>
+    <button id="evaluate2">2b. Evaluate again + compare</button>
+    <button id="clear">Clear log</button>
+  </p>
+
+  <p>
+    <label>Line to lock: <input id="plaintext" value="hello vault" size="40" /></label>
+  </p>
+  <p>
+    <button id="encrypt">3a. Encrypt a line</button>
+    <button id="decrypt">3b. Decrypt after fresh unlock</button>
+  </p>
+  <pre id="log"></pre>
+
+  <script>
+    const logEl = document.getElementById("log");
+
+    function log(...args) {
+      const line = args
+        .map((a) => (typeof a === "string" ? a : JSON.stringify(a)))
+        .join(" ");
+      logEl.textContent += line + "\n";
+      console.log(...args);
+    }
+
+    function randomBytes(length) {
+      return crypto.getRandomValues(new Uint8Array(length));
+    }
+
+    function toBase64Url(bytes) {
+      const binary = String.fromCharCode(...bytes);
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function fromBase64Url(text) {
+      const base64 = text.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+      return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    }
+
+    function toHex(buffer) {
+      return [...new Uint8Array(buffer)]
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    document.getElementById("register").addEventListener("click", register);
+    document.getElementById("evaluate1").addEventListener("click", () => runEvaluation(1));
+    document.getElementById("evaluate2").addEventListener("click", () => runEvaluation(2));
+    document.getElementById("clear").addEventListener("click", () => {
+      logEl.textContent = "";
+    });
+
+    async function register() {
+      try {
+        if (!window.PublicKeyCredential) {
+          log("WebAuthn is not available in this browser.");
+          return;
+        }
+
+        const challenge = randomBytes(32);
+        const userId = randomBytes(16);
+
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { id: location.hostname, name: "Secure Document Vault Spike" },
+            user: {
+              id: userId,
+              name: "spike@example.com",
+              displayName: "Spike User",
+            },
+            pubKeyCredParams: [
+              { type: "public-key", alg: -7 },   // ES256
+              { type: "public-key", alg: -257 }, // RS256
+            ],
+            authenticatorSelection: {
+              residentKey: "required",
+              userVerification: "required",
+            },
+            extensions: { prf: {} },
+          },
+        });
+
+        const rawId = new Uint8Array(credential.rawId);
+        localStorage.setItem("prf-credential-id", toBase64Url(rawId));
+
+        const prf = credential.getClientExtensionResults().prf;
+        log("Registered credential id:", toBase64Url(rawId));
+        log("PRF extension result:", prf ?? "(none)");
+        log("PRF enabled:", prf?.enabled === true);
+      } catch (error) {
+        log("Error:", error.name, error.message);
+      }
+    }
+
+    let firstPrfOutput = null;
+
+    async function fixedSalt() {
+      const data = new TextEncoder().encode("secure-document-vault-prf-v1");
+      return new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+    }
+
+    async function evaluatePrf(credentialId, salt) {
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: randomBytes(32),
+          allowCredentials: [{ id: credentialId, type: "public-key" }],
+          userVerification: "required",
+          extensions: { prf: { eval: { first: salt } } },
+        },
+      });
+
+      const prf = assertion.getClientExtensionResults().prf;
+      log("PRF get result:", prf ?? "(none)");
+
+      const first = prf?.results?.first;
+      if (!first) {
+        throw new Error("No PRF result — this authenticator/browser did not return a secret.");
+      }
+      return new Uint8Array(first);
+    }
+
+    async function runEvaluation(which) {
+      try {
+        const stored = localStorage.getItem("prf-credential-id");
+        if (!stored) {
+          log("No credential id. Register a passkey first (step 1).");
+          return;
+        }
+
+        const credentialId = fromBase64Url(stored);
+        const salt = await fixedSalt();
+        const output = await evaluatePrf(credentialId, salt);
+
+        if (which === 1) {
+          firstPrfOutput = output;
+          log("PRF output #1:", toHex(output));
+          return;
+        }
+
+        log("PRF output #2:", toHex(output));
+
+        if (!firstPrfOutput) {
+          log("Run 2a first so there is something to compare against.");
+          return;
+        }
+
+        const same =
+          firstPrfOutput.length === output.length &&
+          firstPrfOutput.every((b, i) => b === output[i]);
+        log("Stable across two unlocks:", same);
+      } catch (error) {
+        log("Error:", error.name, error.message);
+      }
+    }
+
+    const AES_INFO = new TextEncoder().encode("secure-document-vault-aes-gcm-v1");
+    let lastPlaintext = null;
+
+    document.getElementById("encrypt").addEventListener("click", encryptLine);
+    document.getElementById("decrypt").addEventListener("click", decryptLine);
+
+    async function deriveAesKey(prfOutput) {
+      const salt = await fixedSalt();
+      const hkdfKey = await crypto.subtle.importKey(
+        "raw",
+        prfOutput,
+        "HKDF",
+        false,
+        ["deriveKey"]
+      );
+
+      return crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-256", salt, info: AES_INFO },
+        hkdfKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function getFreshPrfOutput() {
+      const stored = localStorage.getItem("prf-credential-id");
+      if (!stored) {
+        throw new Error("No credential id. Register a passkey first (step 1).");
+      }
+      return evaluatePrf(fromBase64Url(stored), await fixedSalt());
+    }
+
+    async function encryptLine() {
+      try {
+        const text = document.getElementById("plaintext").value;
+        const prfOutput = await getFreshPrfOutput();
+        const key = await deriveAesKey(prfOutput);
+        const iv = randomBytes(12);
+        const ciphertext = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          key,
+          new TextEncoder().encode(text)
+        );
+
+        localStorage.setItem("prf-iv", toBase64Url(iv));
+        localStorage.setItem("prf-ciphertext", toBase64Url(new Uint8Array(ciphertext)));
+        lastPlaintext = text;
+
+        log("Plaintext:", text);
+        log("IV (hex):", toHex(iv));
+        log("Ciphertext (base64url):", toBase64Url(new Uint8Array(ciphertext)));
+        log("Key not stored. Ciphertext saved.");
+      } catch (error) {
+        log("Error:", error.name, error.message);
+      }
+    }
+
+    async function decryptLine() {
+      try {
+        const ivB64 = localStorage.getItem("prf-iv");
+        const cipherB64 = localStorage.getItem("prf-ciphertext");
+        if (!ivB64 || !cipherB64) {
+          log("Nothing to decrypt. Run 3a first.");
+          return;
+        }
+
+        const prfOutput = await getFreshPrfOutput();
+        const key = await deriveAesKey(prfOutput);
+        const plaintext = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: fromBase64Url(ivB64) },
+          key,
+          fromBase64Url(cipherB64)
+        );
+
+        const text = new TextDecoder().decode(plaintext);
+        log("Decrypted:", text);
+        if (lastPlaintext !== null) {
+          log("Round-trip ok:", text === lastPlaintext);
+        }
+      } catch (error) {
+        log("Error:", error.name, error.message);
+      }
+    }
+  </script>
+</body>
+</html>

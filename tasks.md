@@ -15,13 +15,13 @@
 ## 📋 Pending
 
 - [ ] Spike: PRF probe, throwaway #spike #stage5 p:high
-  - [ ] Add spike/prf.html as a plain HTML page served from wwwroot
-  - [ ] Register a passkey with prf: {} and read prf.enabled
-  - [ ] Evaluate PRF on get() with a fixed 32-byte salt
-  - [ ] Run it twice and confirm the 32-byte secret is byte-identical
+  - [x] Add spike/prf.html as a plain HTML page served from wwwroot
+  - [x] Register a passkey with prf: {} and read prf.enabled
+  - [x] Evaluate PRF on get() with a fixed 32-byte salt
+  - [x] Run it twice and confirm the 32-byte secret is byte-identical
   - [ ] HKDF-SHA256 derive an AES-GCM key from the PRF output
   - [ ] Encrypt one line, drop the key, re-derive and decrypt
-  - [ ] Test on phone and laptop, record PRF support per device
+  - [x] Test on phone and laptop, record PRF support per device
   - [ ] Delete the spike and write down findings for Stage 5
 
 - [ ] Write the threat model paragraph #decision #security p:high
