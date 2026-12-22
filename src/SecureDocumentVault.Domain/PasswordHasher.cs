@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 
 using Konscious.Security.Cryptography;
+
 namespace SecureDocumentVault.Domain;
 
 public sealed class PasswordHasher
@@ -12,16 +13,16 @@ public sealed class PasswordHasher
     private const int MemorySize = 64 * 1024; // KiB → 64 MiB
     private const int Parallelism = 1;
 
-    public string Hash(string password)
+    public PasswordHash Hash(Password password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltSize);
-        var hash = Derive(password, salt);
-        return $"{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
+        var hash = Derive(password.Reveal(), salt);
+        return PasswordHash.FromEncoded($"{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}");
     }
 
-    public bool Verify(string password, string stored)
+    public bool Verify(Password password, PasswordHash stored)
     {
-        var parts = stored.Split('.');
+        var parts = stored.Value.Split('.');
         if (parts.Length != 2)
         {
             return false;
@@ -29,7 +30,7 @@ public sealed class PasswordHasher
 
         var salt = Convert.FromBase64String(parts[0]);
         var expected = Convert.FromBase64String(parts[1]);
-        var actual = Derive(password, salt);
+        var actual = Derive(password.Reveal(), salt);
 
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
