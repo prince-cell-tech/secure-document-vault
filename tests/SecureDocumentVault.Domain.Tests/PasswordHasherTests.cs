@@ -21,4 +21,13 @@ public class PasswordHasherTests
 
         Assert.False(hasher.Verify("correct horse battery stapl", hash));
     }
+    [Fact]
+    public void Hash_never_returns_the_plaintext()
+    {
+        var hasher = new PasswordHasher();
+        const string password = "correct horse battery staple";
+
+        var hash = hasher.Hash(password);
+        Assert.DoesNotContain(password, hash);
+    }
 }
