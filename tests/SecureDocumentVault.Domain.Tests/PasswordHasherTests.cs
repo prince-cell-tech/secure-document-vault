@@ -12,4 +12,13 @@ public class PasswordHasherTests
 
         Assert.True(hasher.Verify("correct horse battery staple", hash));
     }
+
+    [Fact]
+    public void Verify_rejects_a_wrong_password()
+    {
+        var hasher = new PasswordHasher();
+        var hash = hasher.Hash("correct horse battery staple");
+
+        Assert.False(hasher.Verify("correct horse battery stapl", hash));
+    }
 }

@@ -8,6 +8,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!--
+      Fedora's dotnet-sdk 10.0.112 bundles apphost pack 10.0.12, but the
+      dotnet-apphost-pack-10.0 RPM ships 10.0.15. The SDK can't find 10.0.12
+      locally and the fedora.44-x64 apphost package isn't on nuget.org, causing
+      NU1101. This is a web app run via `dotnet run`/`dotnet <dll>`, so it does
+      not need a native launcher. Revisit if you need `dotnet publish` to emit
+      a self-contained executable.
+    -->
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 
 </Project>

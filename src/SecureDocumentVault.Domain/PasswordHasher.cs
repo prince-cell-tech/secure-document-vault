@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 
 using Konscious.Security.Cryptography;
-
 namespace SecureDocumentVault.Domain;
 
 public sealed class PasswordHasher
