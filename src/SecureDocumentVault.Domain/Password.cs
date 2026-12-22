@@ -9,7 +9,14 @@ public sealed record Password
         _value = value;
     }
 
-    public static Password Create(string value) => new(value);
+    public static Password Create(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            throw new ArgumentException("Password cannot be empty.", nameof(value));
+        }
+        return new Password(value);
+    }
 
     internal string Reveal() => _value;
 
