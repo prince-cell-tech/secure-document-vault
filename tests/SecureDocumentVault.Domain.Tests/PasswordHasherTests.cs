@@ -30,4 +30,14 @@ public class PasswordHasherTests
         var hash = hasher.Hash(password);
         Assert.DoesNotContain(password, hash);
     }
+    [Fact]
+    public void Hash_uses_a_unique_salt_each_time()
+    {
+        var hasher = new PasswordHasher();
+
+        var first = hasher.Hash("correct horse battery staple");
+        var second = hasher.Hash("correct horse battery staple");
+
+        Assert.NotEqual(first, second);
+    }
 }
