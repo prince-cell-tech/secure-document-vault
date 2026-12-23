@@ -15,6 +15,10 @@ public sealed class AccountRegistration
         Password password,
         CancellationToken cancellationToken = default)
     {
+        if (await _accounts.ExistsByEmailAsync(email, cancellationToken))
+        {
+            throw new EmailAlreadyRegisteredException(email);
+        }
         var account = Account.Register(email, password, _hasher);
         await _accounts.AddAsync(account, cancellationToken);
         return account;

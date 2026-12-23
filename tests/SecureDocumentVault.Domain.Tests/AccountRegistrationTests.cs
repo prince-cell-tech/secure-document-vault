@@ -16,6 +16,20 @@ public class AccountRegistrationTests
 
         Assert.Contains(account, repository.Accounts);
     }
+    [Fact]
+    public async Task Register_rejects_a_duplicate_email()
+    {
+        var repository = new FakeAccountRepository();
+        var registration = new AccountRegistration(repository, new PasswordHasher());
+        var email = Email.Create("amina@example.com");
+
+        await registration.RegisterAsync(email, Password.Create("correct horse battery staple"));
+
+        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
+            () => registration.RegisterAsync(email, Password.Create("another horse battery staple")));
+
+        Assert.Single(repository.Accounts);
+    }
 
     private sealed class FakeAccountRepository : IAccountRepository
     {
