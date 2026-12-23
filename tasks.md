@@ -1,31 +1,7 @@
 # 📋 Task List
 
 ## 🚧 Working
-- [~] Solution skeleton (.NET 10 + HTML + xUnit) #setup p:high
-  - [x] create SecureDocumentVault.slnx
-  - [x] create src/SecureDocumentVault.Domain (pure C#, no ASP.NET)
-  - [x] create src/SecureDocumentVault.Web (ASP.NET Core host)
-  - [x] create tests/SecureDocumentVault.Domain.Tests (xUnit)
-  - [x] create tests/SecureDocumentVault.Web.Tests (xUnit + WebApplicationFactory)
-  - [x] create the HTML frontend in wwwroot (no React, no build step)
-  - [x] wire project references and the Mvc.Testing package
-  - [ ] first red-green-refactor cycle to prove the loop
-
-## 📋 Pending
-- [ ] Spike: PRF probe, throwaway #spike #stage5 p:high
-  - [x] Add spike/prf.html as a plain HTML page served from wwwroot
-  - [x] Register a passkey with prf: {} and read prf.enabled
-  - [x] Evaluate PRF on get() with a fixed 32-byte salt
-  - [x] Run it twice and confirm the 32-byte secret is byte-identical
-  - [ ] HKDF-SHA256 derive an AES-GCM key from the PRF output
-  - [ ] Encrypt one line, drop the key, re-derive and decrypt
-  - [x] Test on phone and laptop, record PRF support per device
-  - [ ] Delete the spike and write down findings for Stage 5
-- [ ] Write the threat model paragraph #decision #security p:high
-  - [ ] Who are the documents hidden from
-  - [ ] Who can still read them
-  - [ ] What happens when every device and the recovery paper are lost
-- [ ] Stage 1: A cupboard with a lock #stage1 p:high
+- [~] Stage 1: A cupboard with a lock #stage1 p:high
   - [ ] 1. Create an account (EASY)
   - [ ] 2. Hash passwords with Argon2id, never store the password (EASY)
   - [ ] 3. Sign in and sign out, invalidating the session server-side (EASY)
@@ -33,6 +9,12 @@
   - [ ] 5. List, download and delete (EASY)
   - [ ] 6. Ownership check: signed in AND owns the file; test /files/40 to /files/41 (EASY, easy to forget)
   - [ ] 7. Size and type limits, reject SVG and HTML (EASY)
+
+## 📋 Pending
+- [ ] Write the threat model paragraph #decision #security p:high
+  - [ ] Who are the documents hidden from
+  - [ ] Who can still read them
+  - [ ] What happens when every device and the recovery paper are lost
 - [ ] Stage 2: Making it respectable #stage2 p:high
   - [ ] 8. Verify the email address (MEDIUM)
   - [ ] 9. Single-use, fast-expiring password reset (MEDIUM)
@@ -79,4 +61,22 @@
   - [x] State plainly that this is unaudited
   - [x] Policy: only your own test files, never other people's real documents
   - [x] Document the run steps, layout and decisions
+- [x] Solution skeleton (.NET 10 + HTML + xUnit) #setup p:high
+  - [x] create SecureDocumentVault.slnx
+  - [x] create src/SecureDocumentVault.Domain (pure C#, no ASP.NET)
+  - [x] create src/SecureDocumentVault.Web (ASP.NET Core host)
+  - [x] create tests/SecureDocumentVault.Domain.Tests (xUnit)
+  - [x] create tests/SecureDocumentVault.Web.Tests (xUnit + WebApplicationFactory)
+  - [x] create the HTML frontend in wwwroot (no React, no build step)
+  - [x] wire project references and the Mvc.Testing package
+  - [x] first red-green-refactor cycle to prove the loop
+- [x] Spike: PRF probe #spike #stage5 p:high
+  - [x] Add spike/prf.html as a plain HTML page served from wwwroot
+  - [x] Register a passkey with prf: {} and read prf.enabled
+  - [x] Evaluate PRF on get() with a fixed 32-byte salt
+  - [x] Run it twice and confirm the 32-byte secret is byte-identical
+  - [x] HKDF-SHA256 derive an AES-GCM key from the PRF output
+  - [x] Encrypt one line, drop the key, re-derive and decrypt
+  - [x] Test on phone and laptop, record PRF support per device
+  - [x] Write down findings in docs/spike-prf.md (spike page kept as reference; deletion skipped)
 
