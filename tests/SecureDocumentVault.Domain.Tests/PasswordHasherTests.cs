@@ -1,3 +1,4 @@
+using FluentAssertions;
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -11,7 +12,7 @@ public class PasswordHasherTests
         var password = Password.Create("correct horse battery staple");
         var hash = hasher.Hash(password);
 
-        Assert.True(hasher.Verify(password, hash));
+        hasher.Verify(password, hash).Should().BeTrue();
     }
 
     [Fact]
@@ -20,7 +21,7 @@ public class PasswordHasherTests
         var hasher = new PasswordHasher();
         var hash = hasher.Hash(Password.Create("correct horse battery staple"));
 
-        Assert.False(hasher.Verify(Password.Create("correct horse battery stapl"), hash));
+        hasher.Verify(Password.Create("correct horse battery stapl"), hash).Should().BeFalse();
     }
 
     [Fact]
@@ -29,7 +30,7 @@ public class PasswordHasherTests
         var hasher = new PasswordHasher();
         var hash = hasher.Hash(Password.Create("correct horse battery staple"));
 
-        Assert.DoesNotContain("correct horse battery staple", hash.Value);
+        hash.Value.Should().NotContain("correct horse battery staple");
     }
 
     [Fact]
@@ -41,6 +42,6 @@ public class PasswordHasherTests
         var first = hasher.Hash(password);
         var second = hasher.Hash(password);
 
-        Assert.NotEqual(first, second);
+        first.Should().NotBe(second);
     }
 }

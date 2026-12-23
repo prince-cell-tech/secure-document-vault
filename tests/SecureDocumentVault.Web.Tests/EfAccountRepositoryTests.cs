@@ -1,6 +1,6 @@
+using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-
 using SecureDocumentVault.Domain;
 using SecureDocumentVault.Web.Data;
 
@@ -43,8 +43,9 @@ public class EfAccountRepositoryTests : IDisposable
 
         await _repository.AddAsync(account);
 
-        Assert.True(await _repository.ExistsByEmailAsync(email));
+        (await _repository.ExistsByEmailAsync(email)).Should().BeTrue();
     }
+
     [Fact]
     public async Task AddAsync_rejects_a_duplicate_email()
     {
@@ -56,7 +57,8 @@ public class EfAccountRepositoryTests : IDisposable
 
         await _repository.AddAsync(account);
 
-        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
-            () => _repository.AddAsync(account));
+        Func<Task> act = () => _repository.AddAsync(account);
+
+        await act.Should().ThrowAsync<EmailAlreadyRegisteredException>();
     }
 }

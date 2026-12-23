@@ -2,8 +2,8 @@
 
 ## 🚧 Working
 - [~] Stage 1: A cupboard with a lock #stage1 p:high
-  - [ ] 1. Create an account (EASY)
-  - [ ] 2. Hash passwords with Argon2id, never store the password (EASY)
+  - [x] 1. Create an account (EASY)
+  - [x] 2. Hash passwords with Argon2id, never store the password (EASY)
   - [ ] 3. Sign in and sign out, invalidating the session server-side (EASY)
   - [ ] 4. Upload a file (EASY)
   - [ ] 5. List, download and delete (EASY)

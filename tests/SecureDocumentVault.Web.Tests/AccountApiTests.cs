@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using FluentAssertions;
 
 namespace SecureDocumentVault.Web.Tests;
 
@@ -17,8 +18,9 @@ public class AccountApiTests
             password = "correct horse battery staple",
         });
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
+
     [Fact]
     public async Task Post_register_with_duplicate_email_returns_409()
     {
@@ -33,9 +35,10 @@ public class AccountApiTests
         var first = await client.PostAsJsonAsync("/api/accounts", payload);
         var second = await client.PostAsJsonAsync("/api/accounts", payload);
 
-        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        first.StatusCode.Should().Be(HttpStatusCode.Created);
+        second.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
+
     [Theory]
     [InlineData("not-an-email", "correct horse battery staple")]
     [InlineData("amina@example.com", "")]
@@ -46,8 +49,9 @@ public class AccountApiTests
 
         var response = await client.PostAsJsonAsync("/api/accounts", new { email, password });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
+
     [Fact]
     public async Task Post_register_with_case_variant_duplicate_email_returns_409()
     {
@@ -65,9 +69,10 @@ public class AccountApiTests
             password = "another horse battery staple",
         });
 
-        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        first.StatusCode.Should().Be(HttpStatusCode.Created);
+        second.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
+
     [Fact]
     public async Task Post_register_response_contains_only_the_email()
     {
@@ -82,7 +87,7 @@ public class AccountApiTests
 
         var body = await response.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal("{\"email\":\"amina@example.com\"}", body);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        body.Should().Be("{\"email\":\"amina@example.com\"}");
     }
 }

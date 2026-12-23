@@ -1,3 +1,4 @@
+using FluentAssertions;
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -14,8 +15,9 @@ public class AccountRegistrationTests
 
         var account = await registration.RegisterAsync(email, password);
 
-        Assert.Contains(account, repository.Accounts);
+        repository.Accounts.Should().Contain(account);
     }
+
     [Fact]
     public async Task Register_rejects_a_duplicate_email()
     {
@@ -25,10 +27,12 @@ public class AccountRegistrationTests
 
         await registration.RegisterAsync(email, Password.Create("correct horse battery staple"));
 
-        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
-            () => registration.RegisterAsync(email, Password.Create("another horse battery staple")));
+        Func<Task> act = () => registration.RegisterAsync(
+            email,
+            Password.Create("another horse battery staple"));
 
-        Assert.Single(repository.Accounts);
+        await act.Should().ThrowAsync<EmailAlreadyRegisteredException>();
+        repository.Accounts.Should().ContainSingle();
     }
 
     private sealed class FakeAccountRepository : IAccountRepository

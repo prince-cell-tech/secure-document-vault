@@ -1,3 +1,4 @@
+using FluentAssertions;
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -9,6 +10,6 @@ public class PasswordHashTests
     {
         var hash = new PasswordHasher().Hash(Password.Create("correct horse battery staple"));
 
-        Assert.DoesNotContain(hash.Value, hash.ToString());
+        hash.ToString().Should().NotContain(hash.Value);
     }
 }
