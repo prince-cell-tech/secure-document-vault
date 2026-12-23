@@ -33,6 +33,22 @@
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    form {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 22rem;
+    }
+    label {
+      display: grid;
+      gap: 0.25rem;
+    }
+    input, button {
+      font: inherit;
+      padding: 0.4rem 0.6rem;
+    }
+    #signup-status {
+      min-height: 1.6em;
+    }
   </style>
 </head>
 <body>
@@ -42,11 +58,60 @@
       <strong>Unaudited demo.</strong> Do not upload other people's real
       documents — only your own test files.
     </p>
+
+    <section>
+      <h2>Create an account</h2>
+      <form id="signup">
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="new-password" required />
+        </label>
+        <button type="submit">Create account</button>
+      </form>
+      <p id="signup-status" role="status" aria-live="polite"></p>
+    </section>
+
     <p>
-      The .NET scaffold is running and serving plain HTML. Stage 1 features are
-      built next, one failing test at a time. See <code>tasks.md</code> for the
-      plan.
+      Stage 1 features are built one failing test at a time. See
+      <code>tasks.md</code> for the plan.
     </p>
   </main>
+
+  <script>
+    const form = document.getElementById("signup");
+    const status = document.getElementById("signup-status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "Creating account…";
+
+      const data = new FormData(form);
+      try {
+        const response = await fetch("/api/accounts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: data.get("email"),
+            password: data.get("password"),
+          }),
+        });
+
+        if (response.status === 201) {
+          status.textContent = "Account created.";
+          form.reset();
+          return;
+        }
+
+        const body = await response.json().catch(() => ({}));
+        status.textContent = body.error ?? `Request failed (${response.status}).`;
+      } catch {
+        status.textContent = "Could not reach the server.";
+      }
+    });
+  </script>
 </body>
 </html>
