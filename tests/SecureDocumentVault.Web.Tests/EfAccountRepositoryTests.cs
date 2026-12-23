@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+
 using SecureDocumentVault.Domain;
 using SecureDocumentVault.Web.Data;
 
@@ -43,5 +44,19 @@ public class EfAccountRepositoryTests : IDisposable
         await _repository.AddAsync(account);
 
         Assert.True(await _repository.ExistsByEmailAsync(email));
+    }
+    [Fact]
+    public async Task AddAsync_rejects_a_duplicate_email()
+    {
+        var email = Email.Create("amina@example.com");
+        var account = Account.Register(
+            email,
+            Password.Create("correct horse battery staple"),
+            new PasswordHasher());
+
+        await _repository.AddAsync(account);
+
+        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
+            () => _repository.AddAsync(account));
     }
 }
