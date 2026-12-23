@@ -39,7 +39,7 @@ public class EfAccountRepositoryTests : IDisposable
         var account = Account.Register(
             email,
             Password.Create("correct horse battery staple"),
-            new PasswordHasher());
+            new PasswordHasher(Argon2Parameters.InsecureForTests));
 
         await _repository.AddAsync(account);
 
@@ -53,7 +53,7 @@ public class EfAccountRepositoryTests : IDisposable
         var account = Account.Register(
             email,
             Password.Create("correct horse battery staple"),
-            new PasswordHasher());
+            new PasswordHasher(Argon2Parameters.InsecureForTests));
 
         await _repository.AddAsync(account);
 

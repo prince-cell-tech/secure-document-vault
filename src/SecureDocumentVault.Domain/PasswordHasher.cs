@@ -9,9 +9,19 @@ public sealed class PasswordHasher
 {
     private const int SaltSize = 16;
     private const int HashSize = 32;
-    private const int Iterations = 3;
-    private const int MemorySize = 64 * 1024; // KiB → 64 MiB
-    private const int Parallelism = 1;
+
+    private readonly Argon2Parameters _parameters;
+
+    public PasswordHasher() : this(Argon2Parameters.Production)
+    {
+    }
+
+    public PasswordHasher(Argon2Parameters parameters)
+    {
+        _parameters = parameters;
+    }
+
+    public Argon2Parameters Parameters => _parameters;
 
     public PasswordHash Hash(Password password)
     {
@@ -35,14 +45,14 @@ public sealed class PasswordHasher
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 
-    private static byte[] Derive(string password, byte[] salt)
+    private byte[] Derive(string password, byte[] salt)
     {
         using var argon2 = new Argon2id(Encoding.UTF8.GetBytes(password))
         {
             Salt = salt,
-            DegreeOfParallelism = Parallelism,
-            MemorySize = MemorySize,
-            Iterations = Iterations,
+            DegreeOfParallelism = _parameters.Parallelism,
+            MemorySize = _parameters.MemorySizeKiB,
+            Iterations = _parameters.Iterations,
         };
 
         return argon2.GetBytes(HashSize);

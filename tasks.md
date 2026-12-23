@@ -11,6 +11,8 @@
   - [ ] 7. Size and type limits, reject SVG and HTML (EASY)
 
 ## 📋 Pending
+- [ ] Store Argon2 parameters in the hash string (PHC format, $argon2id$v=19$m=65536,t=3,p=1$...) and have Verify read them from the stored value #security p:high
+  - [ ] Existing hashes keep verifying after production Argon2 cost changes
 - [ ] Write the threat model paragraph #decision #security p:high
   - [ ] Who are the documents hidden from
   - [ ] Who can still read them

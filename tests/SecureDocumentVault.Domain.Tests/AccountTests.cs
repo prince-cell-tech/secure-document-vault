@@ -10,7 +10,7 @@ public class AccountTests
     {
         var email = Email.Create("amina@example.com");
         var password = Password.Create("correct horse battery staple");
-        var hasher = new PasswordHasher();
+        var hasher = new PasswordHasher(Argon2Parameters.InsecureForTests);
 
         var account = Account.Register(email, password, hasher);
 
@@ -22,7 +22,7 @@ public class AccountTests
     {
         var email = Email.Create("amina@example.com");
         var password = Password.Create("correct horse battery staple");
-        var hasher = new PasswordHasher();
+        var hasher = new PasswordHasher(Argon2Parameters.InsecureForTests);
 
         var account = Account.Register(email, password, hasher);
 

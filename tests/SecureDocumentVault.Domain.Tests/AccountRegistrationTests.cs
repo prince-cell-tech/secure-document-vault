@@ -9,7 +9,7 @@ public class AccountRegistrationTests
     public async Task Register_stores_the_new_account()
     {
         var repository = new FakeAccountRepository();
-        var registration = new AccountRegistration(repository, new PasswordHasher());
+        var registration = new AccountRegistration(repository, new PasswordHasher(Argon2Parameters.InsecureForTests));
         var email = Email.Create("amina@example.com");
         var password = Password.Create("correct horse battery staple");
 
@@ -22,7 +22,7 @@ public class AccountRegistrationTests
     public async Task Register_rejects_a_duplicate_email()
     {
         var repository = new FakeAccountRepository();
-        var registration = new AccountRegistration(repository, new PasswordHasher());
+        var registration = new AccountRegistration(repository, new PasswordHasher(Argon2Parameters.InsecureForTests));
         var email = Email.Create("amina@example.com");
 
         await registration.RegisterAsync(email, Password.Create("correct horse battery staple"));
