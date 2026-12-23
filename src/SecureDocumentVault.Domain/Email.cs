@@ -22,6 +22,6 @@ public sealed record Email
             throw new ArgumentException("Email address is not valid.", nameof(value));
         }
 
-        return new Email(value);
+        return new Email(value.ToLowerInvariant());
     }
 }

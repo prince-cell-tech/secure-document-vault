@@ -46,4 +46,11 @@ public class EmailTests
     {
         Assert.Throws<ArgumentException>(() => Email.Create("amina @example.com"));
     }
+    [Fact]
+    public void Create_normalizes_email_to_lowercase()
+    {
+        var email = Email.Create("Amina@Example.COM");
+
+        Assert.Equal("amina@example.com", email.Value);
+    }
 }
