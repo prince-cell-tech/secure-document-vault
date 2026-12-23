@@ -48,4 +48,41 @@ public class AccountApiTests
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+    [Fact]
+    public async Task Post_register_with_case_variant_duplicate_email_returns_409()
+    {
+        using var factory = new VaultApiFactory();
+        var client = factory.CreateClient();
+
+        var first = await client.PostAsJsonAsync("/api/accounts", new
+        {
+            email = "amina@example.com",
+            password = "correct horse battery staple",
+        });
+        var second = await client.PostAsJsonAsync("/api/accounts", new
+        {
+            email = "Amina@Example.COM",
+            password = "another horse battery staple",
+        });
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+    }
+    [Fact]
+    public async Task Post_register_response_contains_only_the_email()
+    {
+        using var factory = new VaultApiFactory();
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/accounts", new
+        {
+            email = "amina@example.com",
+            password = "correct horse battery staple",
+        });
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("{\"email\":\"amina@example.com\"}", body);
+    }
 }
