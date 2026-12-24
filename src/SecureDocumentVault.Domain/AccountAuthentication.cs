@@ -44,10 +44,16 @@ public sealed class AccountAuthentication
         return token;
     }
     public async Task<Email?> AuthenticateAsync(
-        SessionToken token,
-        CancellationToken cancellationToken = default)
+            SessionToken token,
+            CancellationToken cancellationToken = default)
     {
         var session = await _sessions.FindByTokenHashAsync(token.Hash(), cancellationToken);
-        return session?.Email;
+
+        if (session is null || session.ExpiresAt <= _time.GetUtcNow())
+        {
+            return null;
+        }
+
+        return session.Email;
     }
 }

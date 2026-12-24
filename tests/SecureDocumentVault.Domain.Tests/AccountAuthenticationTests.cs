@@ -71,6 +71,22 @@ public class AccountAuthenticationTests
         authenticated.Should().Be(email);
     }
 
+    [Fact]
+    public async Task Authenticate_with_an_expired_token_returns_null()
+    {
+        var email = Email.Create("amina@example.com");
+        var password = Password.Create("correct horse battery staple");
+        await _accounts.AddAsync(Account.Register(email, password, _hasher));
+        var token = await _authentication.SignInAsync(email, password);
+        var atExpiry = new AccountAuthentication(
+            _accounts, _sessions, _hasher,
+            new FixedTimeProvider(_now.Add(AccountAuthentication.SessionLifetime)));
+
+        var authenticated = await atExpiry.AuthenticateAsync(token);
+
+        authenticated.Should().BeNull();
+    }
+
     private sealed class FakeAccountRepository : IAccountRepository
     {
         public List<Account> Accounts { get; } = [];
