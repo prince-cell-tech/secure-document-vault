@@ -1,5 +1,7 @@
 # Secure Document Vault
 
+[![CI](https://github.com/prince-cell-tech/secure-document-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/prince-cell-tech/secure-document-vault/actions/workflows/ci.yml)
+
 An end-to-end encrypted document vault, built stage by stage from the feature
 ladder in [`tasks.md`](tasks.md).
 
