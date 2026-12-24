@@ -58,6 +58,18 @@ public class AccountAuthenticationTests
         await act.Should().ThrowAsync<InvalidCredentialsException>();
         _sessions.Sessions.Should().BeEmpty();
     }
+    [Fact]
+    public async Task Authenticate_with_a_valid_token_returns_the_account_email()
+    {
+        var email = Email.Create("amina@example.com");
+        var password = Password.Create("correct horse battery staple");
+        await _accounts.AddAsync(Account.Register(email, password, _hasher));
+        var token = await _authentication.SignInAsync(email, password);
+
+        var authenticated = await _authentication.AuthenticateAsync(token);
+
+        authenticated.Should().Be(email);
+    }
 
     private sealed class FakeAccountRepository : IAccountRepository
     {
@@ -84,6 +96,11 @@ public class AccountAuthenticationTests
         {
             Sessions.Add(session);
             return Task.CompletedTask;
+        }
+
+        public Task<Session?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(Sessions.FirstOrDefault(s => s.TokenHash == tokenHash));
         }
     }
 
