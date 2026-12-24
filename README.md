@@ -57,7 +57,6 @@ The web layer stays thin: it wires HTTP to the domain and serves the page.
 
 - **Frontend: plain HTML for now.** No React, no build step. The browser-side
   crypto in Stage 5 will be vanilla JS (WebCrypto) in `wwwroot`.
-- **TCR/grit-tcr skipped.** Plain git; commit manually.
 - **Solution format `.slnx`.** This is what `dotnet new sln` produces on .NET 10.
 - **Unaudited, demo-only.** See the warning above.
 
