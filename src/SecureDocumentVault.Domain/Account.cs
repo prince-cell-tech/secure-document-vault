@@ -15,4 +15,5 @@ public sealed record Account
     {
         return new(email, hasher.Hash(password));
     }
+    internal static Account FromStored(Email email, PasswordHash passwordHash) => new(email, passwordHash);
 }

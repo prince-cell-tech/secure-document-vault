@@ -40,4 +40,9 @@ public sealed class EfAccountRepository : IAccountRepository
             throw new EmailAlreadyRegisteredException(account.Email);
         }
     }
+    public async Task<Account?> FindByEmailAsync(Email email, CancellationToken cancellationToken = default)
+    {
+        var row = await _db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Email == email.Value, cancellationToken);
+        return row is null ? null : Account.FromStored(Email.Create(row.Email), PasswordHash.FromEncoded(row.PasswordHash));
+    }
 }

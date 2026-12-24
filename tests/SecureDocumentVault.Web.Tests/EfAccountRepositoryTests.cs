@@ -1,6 +1,10 @@
 using FluentAssertions;
+
+
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+
+
 using SecureDocumentVault.Domain;
 using SecureDocumentVault.Web.Data;
 
@@ -60,5 +64,22 @@ public class EfAccountRepositoryTests : IDisposable
         Func<Task> act = () => _repository.AddAsync(account);
 
         await act.Should().ThrowAsync<EmailAlreadyRegisteredException>();
+    }
+    [Fact]
+    public async Task FindByEmailAsync_returns_stored_account()
+    {
+        var email = Email.Create("amina@example.com");
+        var account = Account.Register(email, Password.Create("correct horse battery staple"), new PasswordHasher(Argon2Parameters.InsecureForTests));
+        await _repository.AddAsync(account);
+        var found = await _repository.FindByEmailAsync(email);
+        found.Should().NotBeNull();
+        found.Email.Should().Be(account.Email);
+        found.PasswordHash.Should().Be(account.PasswordHash);
+    }
+    [Fact]
+    public async Task FindByEmailAsync_returns_null_for_an_unknown_email()
+    {
+        var found = await _repository.FindByEmailAsync(Email.Create("nobody@example.com"));
+        found.Should().BeNull();
     }
 }

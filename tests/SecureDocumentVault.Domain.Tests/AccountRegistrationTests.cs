@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -47,5 +48,6 @@ public class AccountRegistrationTests
             Accounts.Add(account);
             return Task.CompletedTask;
         }
+        public Task<Account?> FindByEmailAsync(Email email, CancellationToken cancellationToken = default) => Task.FromResult(Accounts.FirstOrDefault(a => a.Email == email));
     }
 }
