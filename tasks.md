@@ -11,6 +11,20 @@
   - [ ] 7. Size and type limits, reject SVG and HTML (EASY)
 
 ## 📋 Pending
+- [ ] BUG: PasswordHasher.Verify must return false, not throw FormatException, on malformed stored hash #bug #security p:high
+  - [ ] Red test: Verify_returns_false_for_a_malformed_stored_hash (invalid base64 salt or hash part)
+  - [ ] Then green: decode safely and return false for any undecodable stored value
+- [ ] Switch schema setup from EnsureCreated to EF Core migrations before adding the Sessions table #database p:high
+  - [ ] EnsureCreated never adds new tables to an existing vault.db; either delete local dev DB or add migrations
+- [ ] Refactors (only while suite is green, one move per commit) #refactor
+  - [ ] Extract MapAccountEndpoints from Program.cs (before adding /api/sessions)
+  - [ ] Extract AddVaultServices composition root from Program.cs
+  - [ ] Extract shared test support: InMemoryAccountRepository, InMemorySessionRepository, FixedTimeProvider, TestHasher
+  - [ ] Introduce SessionTokenHash value object so raw token strings cannot be passed where a hash is expected (before EF session persistence)
+  - [ ] Extract account row<->domain mapping methods in EfAccountRepository
+  - [ ] Make Argon2Parameters.InsecureForTests internal or move test parameters into test support
+  - [ ] Deduplicate the repeated ArgumentException throw in Email.Create
+  - [ ] Extract hash-string parsing from PasswordHasher.Verify while doing the PHC-format task
 - [ ] Store Argon2 parameters in the hash string (PHC format, $argon2id$v=19$m=65536,t=3,p=1$...) and have Verify read them from the stored value #security p:high
   - [ ] Existing hashes keep verifying after production Argon2 cost changes
 - [ ] Equalize sign-in timing: run a dummy Argon2 verification when the email is unknown (or compare against a dummy hash) #security p:high
