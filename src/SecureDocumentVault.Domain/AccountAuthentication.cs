@@ -1,0 +1,46 @@
+namespace SecureDocumentVault.Domain;
+
+public sealed class AccountAuthentication
+{
+    public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(12);
+
+    private readonly IAccountRepository _accounts;
+    private readonly ISessionRepository _sessions;
+    private readonly PasswordHasher _hasher;
+    private readonly TimeProvider _time;
+
+    public AccountAuthentication(
+        IAccountRepository accounts,
+        ISessionRepository sessions,
+        PasswordHasher hasher,
+        TimeProvider? time = null)
+    {
+        _accounts = accounts;
+        _sessions = sessions;
+        _hasher = hasher;
+        _time = time ?? TimeProvider.System;
+    }
+
+    public async Task<SessionToken> SignInAsync(
+        Email email,
+        Password password,
+        CancellationToken cancellationToken = default)
+    {
+        var account = await _accounts.FindByEmailAsync(email, cancellationToken);
+
+        if (account is null || !_hasher.Verify(password, account.PasswordHash))
+        {
+            throw new InvalidCredentialsException();
+        }
+
+        var token = SessionToken.CreateRandom();
+        var session = new Session(
+            account.Email,
+            token.Hash(),
+            _time.GetUtcNow().Add(SessionLifetime));
+
+        await _sessions.AddAsync(session, cancellationToken);
+
+        return token;
+    }
+}
