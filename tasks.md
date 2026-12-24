@@ -13,6 +13,8 @@
 ## 📋 Pending
 - [ ] Store Argon2 parameters in the hash string (PHC format, $argon2id$v=19$m=65536,t=3,p=1$...) and have Verify read them from the stored value #security p:high
   - [ ] Existing hashes keep verifying after production Argon2 cost changes
+- [ ] Equalize sign-in timing: run a dummy Argon2 verification when the email is unknown (or compare against a dummy hash) #security p:high
+  - [ ] Unknown email and wrong password take the same time and return the same error; add a test proving the verifier still runs when the account is missing
 - [ ] Write the threat model paragraph #decision #security p:high
   - [ ] Who are the documents hidden from
   - [ ] Who can still read them
