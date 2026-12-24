@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Restore
+        run: dotnet restore SecureDocumentVault.slnx
+
+      - name: Build
+        run: dotnet build SecureDocumentVault.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test SecureDocumentVault.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+
+  publish:
+    name: Publish web artifact
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Publish
+        run: dotnet publish src/SecureDocumentVault.Web/SecureDocumentVault.Web.csproj --configuration Release --output artifacts/publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: secure-document-vault-web
+          path: artifacts/publish
+          retention-days: 14
