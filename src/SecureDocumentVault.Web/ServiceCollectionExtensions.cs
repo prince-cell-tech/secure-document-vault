@@ -16,6 +16,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountRepository, EfAccountRepository>();
         services.AddSingleton(new PasswordHasher(Argon2Parameters.Production));
         services.AddScoped<AccountRegistration>();
+        services.AddScoped<ISessionRepository, EfSessionRepository>();
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddScoped<AccountAuthentication>();
 
         return services;
     }

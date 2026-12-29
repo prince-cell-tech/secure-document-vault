@@ -20,6 +20,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapAccountEndpoints();
+app.MapSessionEndpoints();
 
 app.Run();
 
