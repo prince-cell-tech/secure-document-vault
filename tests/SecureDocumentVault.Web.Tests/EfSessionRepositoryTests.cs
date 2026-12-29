@@ -48,4 +48,18 @@ public class EfSessionRepositoryTests : IDisposable
 
         found.Should().Be(session);
     }
+    [Fact]
+    public async Task RemoveByTokenHashAsync_deletes_the_session()
+    {
+        var session = new Session(
+            Email.Create("amina@example.com"),
+            SessionToken.CreateRandom().Hash(),
+            new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero));
+        await _repository.AddAsync(session);
+
+        await _repository.RemoveByTokenHashAsync(session.TokenHash);
+
+        var found = await _repository.FindByTokenHashAsync(session.TokenHash);
+        found.Should().BeNull("signing out must delete the stored session");
+    }
 }

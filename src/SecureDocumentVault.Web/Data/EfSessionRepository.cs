@@ -36,6 +36,16 @@ public sealed class EfSessionRepository : ISessionRepository
             : new Session(Email.Create(row.Email), row.TokenHash, row.ExpiresAt);
     }
 
-    public Task RemoveByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    public async Task RemoveByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
+    {
+        var row = await _db.Sessions.FindAsync([tokenHash], cancellationToken);
+        if (row is null)
+        {
+            return;
+        }
+
+        _db.Sessions.Remove(row);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
 }
