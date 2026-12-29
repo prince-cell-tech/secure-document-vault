@@ -43,6 +43,10 @@ public sealed class AccountAuthentication
 
         return token;
     }
+    public async Task SignOutAsync(SessionToken token, CancellationToken cancellationToken = default)
+    {
+        await _sessions.RemoveByTokenHashAsync(token.Hash(), cancellationToken);
+    }
     public async Task<Email?> AuthenticateAsync(
             SessionToken token,
             CancellationToken cancellationToken = default)

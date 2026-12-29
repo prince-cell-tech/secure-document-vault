@@ -86,6 +86,18 @@ public class AccountAuthenticationTests
 
         authenticated.Should().BeNull();
     }
+    [Fact]
+    public async Task SignOut_revokes_the_session_so_the_token_no_longer_authenticates()
+    {
+        var email = Email.Create("amina@example.com");
+        var password = Password.Create("correct horse battery staple");
+        await _accounts.AddAsync(Account.Register(email, password, _hasher));
+        var token = await _authentication.SignInAsync(email, password);
+        await _authentication.SignOutAsync(token);
+        var authenticated = await _authentication.AuthenticateAsync(token);
+        authenticated.Should().BeNull("signing out must revoke the session on the server");
+    }
+
 
     private sealed class FakeAccountRepository : IAccountRepository
     {
@@ -117,6 +129,12 @@ public class AccountAuthenticationTests
         public Task<Session?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
         {
             return Task.FromResult(Sessions.FirstOrDefault(s => s.TokenHash == tokenHash));
+        }
+
+        public Task RemoveByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
+        {
+            Sessions.RemoveAll(s => s.TokenHash == tokenHash);
+            return Task.CompletedTask;
         }
     }
 
