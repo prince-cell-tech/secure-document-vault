@@ -4,7 +4,6 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-
 using SecureDocumentVault.Domain;
 using SecureDocumentVault.Web.Data;
 
@@ -47,7 +46,8 @@ public class EfAccountRepositoryTests : IDisposable
 
         await _repository.AddAsync(account);
 
-        (await _repository.ExistsByEmailAsync(email)).Should().BeTrue();
+        (await _repository.ExistsByEmailAsync(email)).Should().BeTrue(
+            "the account was just added and must be found by its email");
     }
 
     [Fact]

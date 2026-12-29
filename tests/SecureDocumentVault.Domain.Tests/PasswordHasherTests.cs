@@ -28,7 +28,8 @@ public class PasswordHasherTests
         var password = Password.Create("correct horse battery staple");
         var hash = hasher.Hash(password);
 
-        hasher.Verify(password, hash).Should().BeTrue();
+        hasher.Verify(password, hash).Should().BeTrue(
+            "a freshly hashed password must verify");
     }
 
     [Fact]
@@ -37,7 +38,8 @@ public class PasswordHasherTests
         var hasher = CreateHasher();
         var hash = hasher.Hash(Password.Create("correct horse battery staple"));
 
-        hasher.Verify(Password.Create("correct horse battery stapl"), hash).Should().BeFalse();
+        hasher.Verify(Password.Create("correct horse battery stapl"), hash).Should().BeFalse(
+            "a wrong password must not verify");
     }
 
     [Fact]

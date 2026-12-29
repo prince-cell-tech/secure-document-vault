@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -26,6 +27,7 @@ public class AccountTests
 
         var account = Account.Register(email, password, hasher);
 
-        hasher.Verify(password, account.PasswordHash).Should().BeTrue();
+        hasher.Verify(password, account.PasswordHash).Should().BeTrue(
+            "Register must store a hash that verifies the original password");
     }
 }
