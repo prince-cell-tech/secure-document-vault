@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 using SecureDocumentVault.Domain;
 using SecureDocumentVault.Web.Data;
+using SecureDocumentVault.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,33 +23,8 @@ using (var scope = app.Services.CreateScope())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapPost("/api/accounts", async (RegisterRequest request, AccountRegistration registration, CancellationToken ct) =>
-{
-    Email email;
-    Password password;
-    try
-    {
-        email = Email.Create(request.Email ?? "");
-        password = Password.Create(request.Password ?? "");
-    }
-    catch (ArgumentException)
-    {
-        return Results.BadRequest(new { error = "Invalid email or password." });
-    }
-
-    try
-    {
-        var account = await registration.RegisterAsync(email, password, ct);
-        return Results.Created((string?)null, new { email = account.Email.Value });
-    }
-    catch (EmailAlreadyRegisteredException)
-    {
-        return Results.Conflict(new { error = "An account with this email already exists." });
-    }
-});
+app.MapAccountEndpoints();
 
 app.Run();
 
 public partial class Program { }
-
-public sealed record RegisterRequest(string? Email, string? Password);
