@@ -1,16 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 
-using SecureDocumentVault.Domain;
+using SecureDocumentVault.Web;
 using SecureDocumentVault.Web.Data;
 using SecureDocumentVault.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<VaultDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Vault") ?? "Data Source=vault.db"));
-builder.Services.AddScoped<IAccountRepository, EfAccountRepository>();
-builder.Services.AddSingleton(new PasswordHasher(Argon2Parameters.Production));
-builder.Services.AddScoped<AccountRegistration>();
+builder.Services.AddVaultServices(builder.Configuration);
 
 var app = builder.Build();
 
