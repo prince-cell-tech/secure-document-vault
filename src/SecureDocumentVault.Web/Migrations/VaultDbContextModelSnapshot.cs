@@ -38,6 +38,23 @@ namespace SecureDocumentVault.Web.Migrations
 
                     b.ToTable("Accounts");
                 });
+
+            modelBuilder.Entity("SecureDocumentVault.Web.Data.SessionRow", b =>
+                {
+                    b.Property<string>("TokenHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TokenHash");
+
+                    b.ToTable("Sessions");
+                });
 #pragma warning restore 612, 618
         }
     }

@@ -5,6 +5,7 @@ namespace SecureDocumentVault.Web.Data;
 public sealed class VaultDbContext(DbContextOptions<VaultDbContext> options) : DbContext(options)
 {
     public DbSet<AccountRow> Accounts => Set<AccountRow>();
+    public DbSet<SessionRow> Sessions => Set<SessionRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -14,6 +15,12 @@ public sealed class VaultDbContext(DbContextOptions<VaultDbContext> options) : D
             entity.Property(a => a.Email).IsRequired();
             entity.Property(a => a.PasswordHash).IsRequired();
             entity.HasIndex(a => a.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<SessionRow>(entity =>
+        {
+            entity.HasKey(s => s.TokenHash);
+            entity.Property(s => s.Email).IsRequired();
         });
     }
 }
