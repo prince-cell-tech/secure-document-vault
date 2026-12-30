@@ -46,7 +46,7 @@
       font: inherit;
       padding: 0.4rem 0.6rem;
     }
-    #signup-status {
+    #signup-status, #signin-status, #signout-status {
       min-height: 1.6em;
     }
   </style>
@@ -73,6 +73,25 @@
         <button type="submit">Create account</button>
       </form>
       <p id="signup-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Sign in</h2>
+      <form id="signin">
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="signin-status" role="status" aria-live="polite"></p>
+
+      <button id="signout" type="button">Sign out</button>
+      <p id="signout-status" role="status" aria-live="polite"></p>
     </section>
 
     <p>
@@ -110,6 +129,61 @@
         status.textContent = body.error ?? `Request failed (${response.status}).`;
       } catch {
         status.textContent = "Could not reach the server.";
+      }
+    });
+
+    const signinForm = document.getElementById("signin");
+    const signinStatus = document.getElementById("signin-status");
+    const signoutButton = document.getElementById("signout");
+    const signoutStatus = document.getElementById("signout-status");
+
+    signinForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      signinStatus.textContent = "Signing in…";
+
+      const data = new FormData(signinForm);
+      try {
+        const response = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: data.get("email"),
+            password: data.get("password"),
+          }),
+        });
+
+        if (response.status === 204) {
+          signinStatus.textContent = "Signed in.";
+          signinForm.reset();
+          return;
+        }
+
+        if (response.status === 401) {
+          signinStatus.textContent = "Invalid email or password.";
+          return;
+        }
+
+        const body = await response.json().catch(() => ({}));
+        signinStatus.textContent = body.error ?? `Request failed (${response.status}).`;
+      } catch {
+        signinStatus.textContent = "Could not reach the server.";
+      }
+    });
+
+    signoutButton.addEventListener("click", async () => {
+      signoutStatus.textContent = "Signing out…";
+
+      try {
+        const response = await fetch("/api/sessions", { method: "DELETE" });
+
+        if (response.status === 204) {
+          signoutStatus.textContent = "Signed out.";
+          return;
+        }
+
+        signoutStatus.textContent = `Request failed (${response.status}).`;
+      } catch {
+        signoutStatus.textContent = "Could not reach the server.";
       }
     });
   </script>
