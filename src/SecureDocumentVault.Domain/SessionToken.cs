@@ -24,4 +24,5 @@ public sealed class SessionToken
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_value))).ToLowerInvariant();
 
     public override string ToString() => "SessionToken(***)";
+    internal static SessionToken FromRevealed(string value) => new(value);
 }

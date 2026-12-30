@@ -46,6 +46,31 @@ public static class SessionEndpoints
                 return Results.Unauthorized();
             }
         });
+        endpoints.MapDelete("/api/sessions", async (
+            HttpContext context,
+            AccountAuthentication authentication,
+            IWebHostEnvironment environment,
+            CancellationToken ct
+            ) =>
+        {
+            var rawToken = context.Request.Cookies["vault_session"];
+            if (!string.IsNullOrEmpty(rawToken))
+            {
+                await authentication.SignOutAsync(SessionToken.FromRevealed(rawToken), ct);
+            }
+            ;
+            context.Response.Cookies.Delete(
+                "vault_session",
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    SameSite = SameSiteMode.Lax,
+                    Path = "/",
+                    Secure = !environment.IsDevelopment()
+                }
+                );
+            return Results.NoContent();
+        });
     }
 }
 
