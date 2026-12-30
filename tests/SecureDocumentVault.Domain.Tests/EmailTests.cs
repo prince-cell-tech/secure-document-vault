@@ -1,7 +1,5 @@
 using FluentAssertions;
 
-using SecureDocumentVault.Domain;
-
 namespace SecureDocumentVault.Domain.Tests;
 
 public class EmailTests

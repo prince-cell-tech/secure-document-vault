@@ -14,12 +14,12 @@ ladder in [`tasks.md`](tasks.md).
 Stage 1 — *A cupboard with a lock* — is in progress (see [`tasks.md`](tasks.md)).
 
 - **Done:** account registration (`POST /api/accounts`) with validation,
-  duplicate-email rejection and Argon2id password hashing; value objects for
-  email, password, password hash and session tokens; domain sign-in and session
-  validation.
-- **In progress:** server-side sign-out, session persistence and the HTTP
-  session/cookie endpoints; upload, list, download, delete, ownership checks
-  and upload limits follow.
+  duplicate-email rejection and Argon2id password hashing; sign-in and sign-out
+  (`POST`/`DELETE /api/sessions`) with an HttpOnly session cookie, server-side
+  session validation and revocation; session and account persistence in SQLite
+  via EF Core migrations; signup, sign-in and sign-out UI.
+- **In progress:** upload, list, download, delete, ownership checks and upload
+  limits.
 - **Spike done:** WebAuthn PRF key derivation passed on laptop and phone — see
   [`docs/spike-prf.md`](docs/spike-prf.md).
 
@@ -48,11 +48,11 @@ Then open the URL printed in the console (usually `http://localhost:5xxx`).
 dotnet test
 ```
 
-41 tests:
+46 tests:
 
-- 31 domain unit tests in `tests/SecureDocumentVault.Domain.Tests`
-- 6 HTTP API tests for the registration endpoint (`WebApplicationFactory`)
-- 4 EF Core/SQLite repository tests
+- 32 domain unit tests in `tests/SecureDocumentVault.Domain.Tests`
+- 8 HTTP API tests for the account and session endpoints (`WebApplicationFactory`)
+- 6 EF Core/SQLite repository tests
 
 Features are built one failing test at a time (red → green → refactor). The
 tests use cheap Argon2 parameters so the suite stays fast; production defaults
@@ -88,10 +88,11 @@ The web layer stays thin: it wires HTTP to the domain and serves the page.
   case-insensitive.
 - **Sessions: opaque random token, hashed at rest.** 32 random bytes encoded as
   base64url (43 characters); only the lowercase SHA-256 hex digest is stored.
-  Lifetime is 12 hours and expiry is enforced server-side.
-- **Persistence: EF Core + SQLite for now.** The schema is currently created
-  with `EnsureCreated()`; switch to EF Core migrations before adding the
-  Sessions table.
+  Lifetime is 12 hours and expiry is enforced server-side. The token is sent
+  as a `vault_session` cookie (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure`
+  outside Development) and revoked by deleting its hash on sign-out.
+- **Persistence: EF Core + SQLite.** The schema is managed by EF Core
+  migrations, applied with `Migrate()` on startup.
 - **Frontend: plain HTML for now.** No React, no build step. The browser-side
   crypto in Stage 5 will be vanilla JS (WebCrypto) in `wwwroot`.
 - **Stage 5 key design (from the PRF spike).** Passkey PRF output →

@@ -4,7 +4,7 @@
 - [~] Stage 1: A cupboard with a lock #stage1 p:high
   - [x] 1. Create an account (EASY)
   - [x] 2. Hash passwords with Argon2id, never store the password (EASY)
-  - [ ] 3. Sign in and sign out, invalidating the session server-side (EASY)
+  - [x] 3. Sign in and sign out, invalidating the session server-side (EASY)
   - [ ] 4. Upload a file (EASY)
   - [ ] 5. List, download and delete (EASY)
   - [ ] 6. Ownership check: signed in AND owns the file; test /files/40 to /files/41 (EASY, easy to forget)
