@@ -48,9 +48,9 @@ Then open the URL printed in the console (usually `http://localhost:5xxx`).
 dotnet test
 ```
 
-46 tests:
+47 tests:
 
-- 32 domain unit tests in `tests/SecureDocumentVault.Domain.Tests`
+- 33 domain unit tests in `tests/SecureDocumentVault.Domain.Tests`
 - 8 HTTP API tests for the account and session endpoints (`WebApplicationFactory`)
 - 6 EF Core/SQLite repository tests
 

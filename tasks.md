@@ -11,14 +11,9 @@
   - [ ] 7. Size and type limits, reject SVG and HTML (EASY)
 
 ## 📋 Pending
-- [ ] BUG: PasswordHasher.Verify must return false, not throw FormatException, on malformed stored hash #bug #security p:high
-  - [ ] Red test: Verify_returns_false_for_a_malformed_stored_hash (invalid base64 salt or hash part)
-  - [ ] Then green: decode safely and return false for any undecodable stored value
-- [ ] Switch schema setup from EnsureCreated to EF Core migrations before adding the Sessions table #database p:high
-  - [ ] EnsureCreated never adds new tables to an existing vault.db; either delete local dev DB or add migrations
 - [ ] Refactors (only while suite is green, one move per commit) #refactor
-  - [ ] Extract MapAccountEndpoints from Program.cs (before adding /api/sessions)
-  - [ ] Extract AddVaultServices composition root from Program.cs
+  - [x] Extract MapAccountEndpoints from Program.cs (before adding /api/sessions)
+  - [x] Extract AddVaultServices composition root from Program.cs
   - [ ] Extract shared test support: InMemoryAccountRepository, InMemorySessionRepository, FixedTimeProvider, TestHasher
   - [ ] Introduce SessionTokenHash value object so raw token strings cannot be passed where a hash is expected (before EF session persistence)
   - [ ] Extract account row<->domain mapping methods in EfAccountRepository
@@ -71,6 +66,11 @@
   - [ ] 37. Revisit and update the threat model before shipping (ONE PARAGRAPH)
 
 ## ✅ Done
+- [x] Switch schema setup from EnsureCreated to EF Core migrations before adding the Sessions table #database p:high
+  - [x] EnsureCreated never adds new tables to an existing vault.db; either delete local dev DB or add migrations
+- [x] BUG: PasswordHasher.Verify must return false, not throw FormatException, on malformed stored hash #bug #security p:high
+  - [x] Red test: Verify_returns_false_for_a_malformed_stored_hash (invalid base64 salt or hash part)
+  - [x] Then green: decode safely and return false for any undecodable stored value
 - [x] Bootstrap repo (TCR skipped) #setup p:high
   - [x] git init on main
   - [x] .gitignore, .editorconfig and global.json
