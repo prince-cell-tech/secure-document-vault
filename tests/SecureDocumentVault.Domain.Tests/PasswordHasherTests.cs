@@ -1,4 +1,5 @@
 using FluentAssertions;
+
 using SecureDocumentVault.Domain;
 
 namespace SecureDocumentVault.Domain.Tests;
@@ -61,5 +62,17 @@ public class PasswordHasherTests
         var second = hasher.Hash(password);
 
         first.Should().NotBe(second);
+    }
+    [Fact]
+    public void Verify_returns_false_for_a_malformed_stored_hash()
+    {
+        var hasher = CreateHasher();
+
+        var verified = hasher.Verify(
+            Password.Create("correct horse battery staple"),
+            PasswordHash.FromEncoded("not-base64.not-base64"));
+
+        verified.Should().BeFalse(
+            "a malformed stored hash must fail verification instead of throwing");
     }
 }

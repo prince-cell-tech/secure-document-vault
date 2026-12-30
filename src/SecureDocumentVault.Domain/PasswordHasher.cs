@@ -38,13 +38,22 @@ public sealed class PasswordHasher
             return false;
         }
 
-        var salt = Convert.FromBase64String(parts[0]);
-        var expected = Convert.FromBase64String(parts[1]);
+        byte[] salt;
+        byte[] expected;
+        try
+        {
+            salt = Convert.FromBase64String(parts[0]);
+            expected = Convert.FromBase64String(parts[1]);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
         var actual = Derive(password.Reveal(), salt);
 
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
-
     private byte[] Derive(string password, byte[] salt)
     {
         using var argon2 = new Argon2id(Encoding.UTF8.GetBytes(password))
